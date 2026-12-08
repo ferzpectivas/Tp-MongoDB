@@ -154,6 +154,54 @@ async function main() {
     afirmar(comandos.length >= 20, `Solo hay ${comandos.length} comandos de ejemplo`);
   });
 
+  await prueba('La guía del servidor simulado está disponible', async () => {
+    const { datos } = await pedir('/api/servidor/guia');
+    afirmar(datos.ok === true, 'La guía no tiene ok:true');
+    afirmar(datos.modo === 'simulacion', `El modo es ${datos.modo}`);
+    afirmar(Array.isArray(datos.comandos) && datos.comandos.length >= 5, 'Faltan comandos');
+    afirmar(Array.isArray(datos.pasos) && datos.pasos.length >= 3, 'Faltan pasos');
+    afirmar(
+      String(datos.advertencia).toLowerCase().includes('simulación'),
+      'Falta la advertencia de simulación'
+    );
+  });
+
+  await prueba('La terminal simulada reproduce mongod', async () => {
+    const { datos } = await pedir('/api/servidor/simular', {
+      method: 'POST',
+      body: JSON.stringify({ linea: 'mongod' }),
+    });
+    afirmar(datos.ok === true, 'mongod devolvió ok:false');
+    afirmar(datos.modo === 'simulacion', 'No está en modo simulación');
+    afirmar(datos.simulado === true, 'No está marcado como simulado');
+    afirmar(Array.isArray(datos.lineas) && datos.lineas.length >= 5, 'Faltan líneas de salida');
+    afirmar(
+      datos.lineas.some((l) => String(l.texto).includes('Waiting for connections')),
+      'No muestra Waiting for connections'
+    );
+    afirmar(datos.estadoReal && datos.estadoReal.conectado === true, 'No refleja la conexión real');
+  });
+
+  await prueba('La terminal simulada responde help', async () => {
+    const { datos } = await pedir('/api/servidor/simular', {
+      method: 'POST',
+      body: JSON.stringify({ linea: 'help' }),
+    });
+    afirmar(datos.ok === true, 'help devolvió ok:false');
+    afirmar(datos.texto.includes('mongod'), 'La ayuda no menciona mongod');
+    afirmar(/simulación/i.test(datos.texto), 'La ayuda no aclara que es una simulación');
+  });
+
+  await prueba('La terminal simulada rechaza comandos desconocidos', async () => {
+    const { respuesta, datos } = await pedir('/api/servidor/simular', {
+      method: 'POST',
+      body: JSON.stringify({ linea: 'rm -rf /' }),
+    });
+    afirmar(respuesta.status === 400, `Devolvió ${respuesta.status}`);
+    afirmar(datos && datos.ok === false, 'No devolvió ok:false');
+    afirmar(datos.error && datos.error.sugerencia, 'Falta la sugerencia');
+  });
+
   await prueba('El esquema incluye las tres colecciones', async () => {
     const { datos } = await pedir('/api/esquema');
     afirmar(datos.ok === true && datos.db === 'miTienda', 'Respuesta de esquema inválida');
@@ -279,11 +327,12 @@ async function main() {
     afirmar(datos.conteos.pedidos === 6, 'pedidos no es 6');
   });
 
-  await prueba('Las siete páginas HTML responden 200', async () => {
+  await prueba('Las ocho páginas HTML responden 200', async () => {
     const paginas = [
       'index.html',
       'esquema.html',
       'semillas.html',
+      'servidor.html',
       'consola.html',
       'consultas.html',
       'quiz.html',

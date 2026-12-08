@@ -1066,3 +1066,81 @@
   .hero { padding: 20px; }
   .quiz-inicio { padding: 24px 16px; }
 }
+
+/* ---------------------------------------------------------- Servidor (simulador) */
+
+.servidor-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+.servidor-layout .terminal { height: calc(100vh - 220px); }
+
+.servidor-panel { display: flex; flex-direction: column; gap: 16px; }
+.servidor-panel .paleta-grupo { margin-bottom: 0; }
+
+.servidor-estado {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--borde-suave);
+}
+.servidor-estado-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.servidor-estado-cabecera h2 { margin: 0; font-size: 0.95rem; }
+
+.servidor-datos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 10px;
+  margin: 0 0 12px;
+  font-size: 0.79rem;
+}
+.servidor-datos dt { color: var(--texto-3); }
+.servidor-datos dd {
+  margin: 0;
+  color: var(--texto-2);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.linea-log {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #cfe6d9;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.linea-log + .linea-log { margin-top: 2px; }
+.linea-log.info { color: var(--texto-2); }
+.linea-log.ok { color: var(--verde); }
+.linea-log.warn { color: var(--amarillo); }
+.linea-log.tenue { color: var(--texto-3); }
+.linea-log.comando { color: var(--azul); }
+.linea-log.log { color: #cfe6d9; }
+
+.servidor-alternativa {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--borde-suave);
+  border-radius: 8px;
+  margin-bottom: 7px;
+}
+.servidor-alternativa:last-child { margin-bottom: 0; }
+.servidor-alternativa strong { font-size: 0.78rem; }
+.servidor-alternativa code { align-self: flex-start; font-size: 0.72rem; }
+.servidor-alternativa small { color: var(--texto-3); font-size: 0.7rem; }
+
+@media (max-width: 1080px) {
+  .servidor-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+
+@media (max-width: 960px) {
+  .servidor-layout { grid-template-columns: minmax(0, 1fr); }
+  .servidor-layout .terminal { height: 520px; }
+  .servidor-panel { max-height: none; }
+}

@@ -747,7 +747,7 @@ Se usaron cuatro niveles de verificación.
 npm test
 ```
 
-Resultado: **18/18**.
+Resultado: **32/32**.
 
 Cubren:
 
@@ -758,7 +758,8 @@ Cubren:
 - rechazo de operadores peligrosos y JSON malformado;
 - validación de nombres;
 - constructor de filtros con `$and`, `$or`, `$nor`, `$not`, `$in`, `$nin`;
-- conversión de tipos y rechazo de campos/operadores inválidos.
+- conversión de tipos y rechazo de campos/operadores inválidos;
+- simulador del servidor: comandos, secuencia de `mongod`, estado real y comandos inválidos.
 
 ### 12.2 Verificación de enlaces
 
@@ -766,13 +767,13 @@ Cubren:
 npm run links
 ```
 
-Resultado: **82 referencias revisadas, 0 faltantes**.
+Resultado: **93 referencias revisadas, 0 faltantes**.
 
 Revisa:
 
-- `href` y `src` de los 8 HTML;
+- `href` y `src` de los 9 HTML;
 - enlaces del menú generado por `nav.js`;
-- imports relativos entre los 11 módulos JS.
+- imports relativos entre los 12 módulos JS.
 
 ### 12.3 Prueba de humo
 
@@ -782,7 +783,7 @@ Con MongoDB y el servidor corriendo:
 npm run smoke
 ```
 
-Resultado: **20/20**.
+Resultado: **24/24**.
 
 Incluye:
 
@@ -790,6 +791,7 @@ Incluye:
 - 36 preguntas con respuesta y fuente;
 - 15 preguntas de quiz válidas;
 - paleta con al menos 20 comandos;
+- guía y simulación del servidor;
 - esquema con las tres colecciones y BSON;
 - metadatos del constructor;
 - ejecución real de un filtro;
@@ -803,14 +805,14 @@ Incluye:
 - `updateOne`;
 - `deleteOne` con advertencia de múltiples coincidencias;
 - recarga 12/6/6;
-- siete páginas HTML;
+- ocho páginas HTML;
 - 404 web y 404 JSON.
 
 La prueba recarga las semillas al empezar y al terminar, así que es repetible.
 
 ### 12.4 Prueba de interfaz
 
-Se levantó Chrome headless con el protocolo DevTools y se ejecutaron **9/9** pruebas:
+Se levantó Chrome headless con el protocolo DevTools y se ejecutaron las verificaciones de interfaz:
 
 1. Teoría: 36 tarjetas, búsqueda y filtro por bloque.
 2. Consola: `find` real y salida tipo mongosh.
@@ -820,11 +822,12 @@ Se levantó Chrome headless con el protocolo DevTools y se ejecutaron **9/9** pr
 6. Constructor: productos y clientes.
 7. Esquema: detalle y cambio de colección.
 8. Datos: conteos y render de `datos.js`.
-9. Atlas: checklist persistente y acordeón.
+9. Servidor: paleta de 7 comandos, estado real, `mongod`, `help`, `status`, `clear`, comando inválido y responsive.
+10. Atlas: checklist persistente y acordeón.
 
 ### 12.5 Validación de sintaxis
 
-Los módulos ES del frontend se copiaron temporalmente a `.mjs` y se validaron con `node --check`. Los 11 módulos pasaron.
+Los módulos ES del frontend se copiaron temporalmente a `.mjs` y se validaron con `node --check`. Los 12 módulos pasaron.
 
 ### 12.6 Verificación combinada
 
@@ -906,19 +909,20 @@ Antes de dar el proyecto por terminado se comprobó:
 - [x] `npm run db` levanta MongoDB local en `127.0.0.1:27017`.
 - [x] `npm start` sirve la app en `http://127.0.0.1:3000`.
 - [x] `npm run seed` carga 12 productos, 6 clientes y 6 pedidos.
-- [x] Las siete páginas responden 200.
+- [x] Las ocho páginas responden 200.
 - [x] El indicador de conexión muestra MongoDB 9.0.8 local.
 - [x] Las 36 preguntas tienen respuesta y fuente.
 - [x] El quiz tiene 15 preguntas y se completa de principio a fin.
 - [x] La consola ejecuta `use`, `db`, `show dbs`, `show collections`, `createCollection`, `insertOne`, `insertMany`, `find`, `findOne`, `countDocuments`, `deleteOne`, `deleteMany`, `updateOne`, `updateMany`, `drop`, `dropDatabase`, `load` y `help`.
+- [x] La página **Servidor** simula `mongod`, muestra el estado real y no ejecuta procesos.
 - [x] `insertOne` muestra `acknowledged` e `insertedId`.
 - [x] El duplicado de `_id` devuelve E11000 real.
 - [x] Las operaciones destructivas piden confirmación.
 - [x] El constructor ejecuta filtros con operadores y lógicos.
-- [x] `npm test` → 18/18.
-- [x] `npm run links` → 82 referencias, 0 faltantes.
-- [x] `npm run smoke` → 20/20.
-- [x] Prueba de interfaz en Chrome → 9/9.
+- [x] `npm test` → 32/32.
+- [x] `npm run links` → 93 referencias, 0 faltantes.
+- [x] `npm run smoke` → 24/24.
+- [x] Prueba de interfaz en Chrome verificada, incluida la página **Servidor**.
 - [x] Las semillas quedan en 12/6/6.
 - [x] `README.md` y `Procedimientos.md` están completos.
 - [x] `.env` está en `.gitignore`.

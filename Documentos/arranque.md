@@ -124,7 +124,7 @@ npm run up
 | `npm start` | Solo arranca la web. Requiere MongoDB ya corriendo. |
 | `npm run dev` | Como `start`, pero reinicia el servidor al guardar cambios. |
 | `npm run db` | Solo levanta MongoDB local usando la carpeta `./data`. |
-| `npm test` | 18 pruebas unitarias del parser y los filtros. |
+| `npm test` | 32 pruebas unitarias del parser, los filtros y el simulador. |
 | `npm run links` | Verifica enlaces y recursos internos. |
 | `npm run check` | Ejecuta `npm test` + `npm run links`. |
 | `npm run smoke` | 20 pruebas de humo contra la app real (requiere MongoDB y la web corriendo). |
@@ -160,6 +160,24 @@ Abrí **http://127.0.0.1:3000**.
 
 ---
 
+## Terminal del servidor (simulación)
+
+La página **Servidor** del menú lateral reproduce el arranque de `mongod` dentro de la web.
+Es una **simulación didáctica**: no inicia ni detiene procesos reales.
+
+1. Abrí **Servidor** en el menú.
+2. Escribí `mongod` y presioná Enter.
+3. Vas a ver la salida típica, incluida la línea `Waiting for connections`.
+4. Al terminar, la página consulta el estado real:
+   - **CONECTADO** si MongoDB está corriendo.
+   - **SIN CONEXIÓN** si no lo está; en ese caso te muestra los pasos para levantarlo.
+5. Probá `help`, `status`, `connect`, `version`, `dbpath` y `clear`.
+
+> La simulación no enciende MongoDB. Para que la Consola funcione de verdad, MongoDB
+> tiene que estar corriendo (`npm run up`, `npm run db` o Docker/Atlas).
+
+---
+
 ## Configuración (`.env`)
 
 `npm run setup` crea `.env` a partir de `.env.example` con estos valores:
@@ -190,6 +208,7 @@ PORT=3001 npm run up
 1. El indicador de conexión del menú lateral debe mostrar **Local** en verde.
 2. Abrí **http://127.0.0.1:3000/api/estado** y verificá `ok: true`.
 3. En la página **Datos** los conteos deben ser **12 productos / 6 clientes / 6 pedidos**.
+4. En la página **Servidor**, ejecutá `status` y verificá que el badge diga **CONECTADO**.
 
 ---
 
@@ -198,7 +217,8 @@ PORT=3001 npm run up
 1. **Teoría** — buscá `E11000` y probá el filtro por bloque.
 2. **Esquema** — seleccioná `productos`, mirá campos, ejemplo y BSON; cambiá a `pedidos`.
 3. **Datos** — revisá `datos.js` y los conteos 12/6/6.
-4. **Consola** — ejecutá:
+4. **Servidor** — escribí `mongod`, mirá la salida simulada y el estado real; probá `help` y `status`.
+5. **Consola** — ejecutá:
    ```js
    use miTienda
    db
@@ -207,9 +227,9 @@ PORT=3001 npm run up
    db.productos.insertOne({ nombre: "Producto demo", precio: 99 })
    ```
    Después usá **Probar duplicar _id** para ver el error E11000 real.
-5. **Consultas** — cargá el preset «Precio ≥ 50 y stock > 0» y ejecutalo.
-6. **Quiz** — respondé algunas preguntas y mirá la explicación.
-7. **Atlas** — recorré los 7 pasos y el checklist.
+6. **Consultas** — cargá el preset «Precio ≥ 50 y stock > 0» y ejecutalo.
+7. **Quiz** — respondé algunas preguntas y mirá la explicación.
+8. **Atlas** — recorré los 7 pasos y el checklist.
 
 ---
 
@@ -221,7 +241,7 @@ Con la web y MongoDB corriendo:
 npm run smoke
 ```
 
-Resultado esperado: **20/20 OK**. Al terminar deja los datos en 12/6/6.
+Resultado esperado: **24/24 OK**. Al terminar deja los datos en 12/6/6.
 
 Sin necesidad de MongoDB:
 
@@ -229,7 +249,7 @@ Sin necesidad de MongoDB:
 npm run check
 ```
 
-Resultado esperado: **18/18 tests** y **82 enlaces, 0 faltantes**.
+Resultado esperado: **32/32 tests** y **93 enlaces, 0 faltantes**.
 
 ---
 

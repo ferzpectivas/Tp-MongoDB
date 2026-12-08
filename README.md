@@ -1,6 +1,6 @@
 # MongoAprende
 
-Aplicación web educativa para aprender MongoDB ejecutando comandos reales. Reúne las **36 preguntas del TP de Bases de Datos**, una **consola interactiva** contra una base real, un **esquema vivo**, un **constructor de consultas**, un **quiz de 15 preguntas** y una **guía para MongoDB Atlas M0**.
+Aplicación web educativa para aprender MongoDB ejecutando comandos reales. Reúne las **36 preguntas del TP de Bases de Datos**, una **consola interactiva** contra una base real, un **simulador del arranque de `mongod`**, un **esquema vivo**, un **constructor de consultas**, un **quiz de 15 preguntas** y una **guía para MongoDB Atlas M0**.
 
 No usa frameworks de frontend ni Mongoose: el backend es Node.js + Express con el **driver oficial `mongodb`**, y el frontend es HTML, CSS y JavaScript puro.
 
@@ -12,7 +12,7 @@ No usa frameworks de frontend ni Mongoose: el backend es Node.js + Express con e
 - [Requisitos](#requisitos)
 - [Puesta en marcha rápida](#puesta-en-marcha-rápida)
 - [Scripts disponibles](#scripts-disponibles)
-- [Las siete páginas](#las-siete-páginas)
+- [Las ocho páginas](#las-ocho-páginas)
 - [Modelo de datos](#modelo-de-datos)
 - [La consola](#la-consola)
 - [Constructor de consultas](#constructor-de-consultas)
@@ -35,6 +35,7 @@ No usa frameworks de frontend ni Mongoose: el backend es Node.js + Express con e
 | **Teoría** | Las 36 preguntas del TP, con respuesta, ejemplos, tablas, notas y fuente oficial. Búsqueda sin acentos y filtro por bloque. |
 | **Esquema** | Árbol `miTienda → colecciones → campos` armado en vivo desde la base. Muestra tipos inferidos, documento de ejemplo y sus bytes BSON. |
 | **Datos** | Visor de `datos.js`, conteos reales y botón para recargar las semillas con confirmación. |
+| **Servidor** | Simulador didáctico del arranque de `mongod`: reproducen la salida típica, muestra el estado real de la conexión y guía los pasos para levantar MongoDB. **No inicia procesos.** |
 | **Consola** | Comandos reales de MongoDB con salida estilo `mongosh`, informes de escritura, errores reales (incluido E11000) y confirmaciones para operaciones destructivas. |
 | **Consultas** | Constructor visual con `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`, `$exists`, `$not`, `$and`, `$or` y `$nor`. |
 | **Quiz** | 15 preguntas de opción múltiple, corrección inmediata, explicación, enlace a la teoría y mejor puntaje guardado en el navegador. |
@@ -110,7 +111,7 @@ MONGODB_DB=miTienda
 | `npm run db` | Levanta un `mongod` local usando `./data`. |
 | `npm run seed` | Carga `datos.js` en `miTienda` con el driver oficial (sin `mongosh`). |
 | `npm run seed:mongosh` | Alternativa con `mongosh`, si lo tenés instalado. |
-| `npm test` | Pruebas unitarias del parser y del constructor de filtros (18 tests). |
+| `npm test` | Pruebas unitarias del parser, el constructor de filtros y el simulador del servidor (32 tests). |
 | `npm run links` | Verifica enlaces y recursos internos del frontend. |
 | `npm run check` | Ejecuta `npm test` y `npm run links`. |
 | `npm run smoke` | 20 pruebas de humo contra la app y MongoDB reales. Requiere `npm run up` (o `npm run db` + `npm start`). |
@@ -119,13 +120,14 @@ MONGODB_DB=miTienda
 
 ---
 
-## Las siete páginas
+## Las ocho páginas
 
 | Página | Archivo | Para qué sirve |
 |---|---|---|
 | Teoría | `index.html` (raíz) | Las 36 preguntas, búsqueda, filtros y botón «Probar en la consola». |
 | Esquema | `public/esquema.html` | Árbol de la base, campos inferidos, ejemplo y BSON. |
 | Datos | `public/semillas.html` | Código de `datos.js`, conteos y recarga de semillas. |
+| Servidor | `public/servidor.html` | Simulador del arranque de `mongod`, estado real y pasos para conectarse. |
 | Consola | `public/consola.html` | Terminal interactiva con historial y paleta de ejemplos. |
 | Consultas | `public/consultas.html` | Constructor visual de filtros y ejecución real. |
 | Quiz | `public/quiz.html` | Autoevaluación de 15 preguntas. |
@@ -257,6 +259,40 @@ La consola incluye **8 grupos y 31 comandos** listos para probar, agrupados por 
 
 ---
 
+## El simulador del servidor
+
+La página **Servidor** es una terminal **didáctica**: reproduce el arranque de `mongod`, pero **no inicia ni detiene procesos reales**. Sirve para entender qué ocurre antes de usar la consola y para saber cómo levantar MongoDB cuando la app está desconectada.
+
+### Comandos
+
+```text
+mongod      reproduce el arranque y explica el resultado
+status      muestra el estado real de la conexión
+connect     vuelve a consultar la conexión real
+version     muestra la versión real o la de referencia
+dbpath      muestra la carpeta data/ del proyecto
+help        lista los comandos y aclara que es una simulación
+clear       limpia la pantalla
+```
+
+Después de `mongod`, la página consulta `/api/estado` y muestra:
+
+- **CONECTADO** si hay un MongoDB real escuchando; además indica base, host, versión y latencia.
+- **SIN CONEXIÓN** si no hay nada corriendo; en ese caso muestra los pasos para levantarlo con `npm run up`, `npm run db`, Docker o Atlas.
+
+> La simulación nunca engaña: el badge de conexión refleja el estado real de la app. Si MongoDB no está corriendo, la Consola tampoco va a funcionar.
+
+### Cómo levantar MongoDB de verdad
+
+1. Abrí una terminal del sistema en la carpeta del proyecto.
+2. Ejecutá `npm run up` (levanta MongoDB y la web) o `npm run db` y después `npm start`.
+3. Volvé a **Servidor** y ejecutá `connect`, o recargá la página.
+4. Usá **Consola** con `use miTienda`.
+
+Si no tenés MongoDB instalado, usá `docker compose up -d mongo` o configurá Atlas en `.env`.
+
+---
+
 ## Constructor de consultas
 
 La página **Consultas** trabaja siempre sobre `miTienda`.
@@ -284,6 +320,8 @@ Todas las respuestas son JSON. Los errores incluyen `ok: false` y un objeto `err
 | `GET` | `/api/quiz` | Las 15 preguntas del quiz. |
 | `GET` | `/api/consola/ejemplos` | Grupos y comandos de la paleta. |
 | `GET` | `/api/consola/sesion` | Base actual de la sesión (`X-Sesion`). |
+| `GET` | `/api/servidor/guia` | Comandos, pasos y advertencia del simulador del servidor. |
+| `POST` | `/api/servidor/simular` | `{ "linea": "mongod" }`. Simula el arranque; no ejecuta procesos. |
 | `POST` | `/api/consola` | `{ "linea": "...", "confirmar": false }`. |
 | `POST` | `/api/demo/duplicar-id` | Fuerza un E11000 real con `_id: 10`. |
 | `GET` | `/api/esquema` | Colecciones, campos, ejemplo y BSON. |
@@ -331,7 +369,7 @@ Los `ObjectId` y las fechas viajan como **EJSON** (`{ "$oid": "..." }`, `{ "$dat
 npm test
 ```
 
-Cubren el parser de comandos y el constructor de filtros: **18/18**.
+Cubren el parser de comandos, el constructor de filtros y el simulador del servidor: **32/32**.
 
 - Comandos simples, `db.coleccion.metodo(...)`, cadenas `limit`/`sort`, `createCollection`.
 - `ObjectId`, `ISODate`, JSON5, rechazo de JSON malformado.
@@ -344,7 +382,7 @@ Cubren el parser de comandos y el constructor de filtros: **18/18**.
 npm run links
 ```
 
-Revisa `href`, `src`, enlaces del menú e imports entre módulos: **82 referencias, 0 faltantes**.
+Revisa `href`, `src`, enlaces del menú e imports entre módulos: **93 referencias, 0 faltantes**.
 
 ### Humo contra la app real
 
@@ -354,11 +392,11 @@ Con MongoDB y el servidor corriendo:
 npm run smoke
 ```
 
-**20/20** pruebas: estado, contenido, esquema, consultas, consola, `use`, `insertOne`, `insertMany`, confirmaciones, `dropDatabase`, E11000, `updateOne`, `deleteOne` con múltiples coincidencias, recarga de semillas, páginas y 404.
+**24/24** pruebas: estado, contenido, esquema, consultas, consola, simulador del servidor, `use`, `insertOne`, `insertMany`, confirmaciones, `dropDatabase`, E11000, `updateOne`, `deleteOne` con múltiples coincidencias, recarga de semillas, páginas y 404.
 
 ### Interfaz en navegador
 
-Se verificó con Chrome headless y el protocolo DevTools: **9/9**.
+Se verificó con Chrome headless y el protocolo DevTools. Casos cubiertos:
 
 - Teoría: 36 tarjetas, búsqueda y filtros.
 - Consola: `find`, `insertOne`, `drop` con confirmación, E11000, `help` y limpiar.
@@ -366,6 +404,7 @@ Se verificó con Chrome headless y el protocolo DevTools: **9/9**.
 - Constructor: productos y clientes.
 - Esquema: detalle y cambio de colección.
 - Datos: conteos y render de `datos.js`.
+- Servidor: paleta, estado real, `mongod`, `help`, `status`, `clear`, comando inválido y responsive.
 - Atlas: checklist persistente y acordeón.
 
 ### Todo junto
@@ -398,6 +437,7 @@ El plan M0 incluye 512 MB, puede pausarse por inactividad y no está pensado par
 
 - Por defecto escucha en `127.0.0.1`, no en `0.0.0.0`. No la expongas a internet tal como está.
 - El parser no ejecuta JavaScript: solo interpreta un subconjunto de comandos.
+- La página **Servidor** es una simulación: no recibe ni ejecuta comandos del sistema operativo; solo devuelve texto didáctico y consulta `/api/estado`.
 - Están bloqueados `$where`, `$function`, `$accumulator` y las claves `__proto__`, `constructor`, `prototype`.
 - No se puede usar `admin`, `local` ni `config` desde la consola.
 - `.env` está en `.gitignore`; no lo subas a un repositorio.
@@ -422,6 +462,7 @@ El plan M0 incluye 512 MB, puede pausarse por inactividad y no está pensado par
 | Los cambios del frontend no aparecen | Caché del navegador. | Recargá con `Ctrl` + `F5`; el servidor sirve sin caché larga. |
 | La consola no cambia de base | Sesión vieja o pestaña distinta. | `use miTienda` de nuevo; cada pestaña tiene su propia sesión. |
 | El esquema no muestra una colección vacía | MongoDB crea colecciones de forma diferida. | Insertá al menos un documento o usá `createCollection`. |
+| La terminal del servidor dice «SIN CONEXIÓN» | La simulación no inicia procesos; MongoDB no está corriendo. | Ejecutá `npm run up` o `npm run db` en una terminal y después `connect` en la página Servidor. |
 
 ---
 
@@ -432,7 +473,8 @@ Una demo de 5 a 8 minutos:
 1. **Teoría:** abrí la app, buscá `E11000` y mostrá cómo el filtro encuentra la pregunta. Probá el chip de un bloque.
 2. **Esquema:** seleccioná `productos`, mostrá campos, ejemplo y BSON. Cambiá a `pedidos` para ver documentos embebidos.
 3. **Datos:** mostrá `datos.js`, los conteos 12/6/6 y el botón de recarga con su confirmación.
-4. **Consola:**
+4. **Servidor:** escribí `mongod`, mostrá la salida simulada y el badge **CONECTADO**; después ejecutá `help` y `status`.
+5. **Consola:**
    ```js
    use miTienda
    db
@@ -441,10 +483,10 @@ Una demo de 5 a 8 minutos:
    db.productos.insertOne({ nombre: "Producto demo", precio: 99 })
    ```
    Después usá **Probar duplicar _id** para mostrar el E11000 real.
-5. **Confirmaciones:** ejecutá `db.productos.deleteMany({ categoria: "Audio" })` sin confirmar, mostrá el impacto y cancelá.
-6. **Consultas:** cargá el preset «Precio ≥ 50 y stock > 0», ejecutalo y mostrá el comando `mongosh` generado.
-7. **Quiz:** completá algunas preguntas y mostrá la explicación y el enlace a la teoría.
-8. **Atlas:** recorré los 7 pasos y el checklist; explicá local vs nube.
+6. **Confirmaciones:** ejecutá `db.productos.deleteMany({ categoria: "Audio" })` sin confirmar, mostrá el impacto y cancelá.
+7. **Consultas:** cargá el preset «Precio ≥ 50 y stock > 0», ejecutalo y mostrá el comando `mongosh` generado.
+8. **Quiz:** completá algunas preguntas y mostrá la explicación y el enlace a la teoría.
+9. **Atlas:** recorré los 7 pasos y el checklist; explicá local vs nube.
 
 ---
 
@@ -468,6 +510,7 @@ AppMongoDB/
 ├─ public/
 │  ├─ esquema.html
 │  ├─ semillas.html
+│  ├─ servidor.html
 │  ├─ consola.html
 │  ├─ consultas.html
 │  ├─ quiz.html
@@ -484,6 +527,7 @@ AppMongoDB/
 │     ├─ teoria.js
 │     ├─ esquema.js
 │     ├─ semillas.js
+│     ├─ servidor.js
 │     ├─ consola.js
 │     ├─ consultas.js
 │     ├─ quiz.js
@@ -495,6 +539,7 @@ AppMongoDB/
 │  ├─ semillas.js            # Recarga de datos
 │  ├─ esquema.js             # Inferencia de esquema y BSON
 │  ├─ consultas.js           # Constructor de filtros
+│  ├─ servidor-simulador.js  # Simulador del arranque de mongod
 │  ├─ util/tipos.js          # Inferencia y coerción de tipos
 │  ├─ consola/
 │  │  ├─ parser.js           # Texto → AST seguro
@@ -504,7 +549,8 @@ AppMongoDB/
 │  └─ contenido/
 │     ├─ preguntas.js        # 36 preguntas
 │     ├─ quiz.js             # 15 preguntas
-│     └─ ejemplos-consola.js # 8 grupos / 31 comandos
+│     ├─ ejemplos-consola.js # 8 grupos / 31 comandos
+│     └─ servidor-simulador.js # Comandos, pasos y textos del simulador
 ├─ scripts/
 │  ├─ setup.js               # npm run setup
 │  ├─ levantar.js            # npm run up
@@ -515,7 +561,8 @@ AppMongoDB/
 │  └─ verificar-enlaces.js
 └─ tests/
    ├─ parser.test.js
-   └─ consultas.test.js
+   ├─ consultas.test.js
+   └─ servidor-simulador.test.js
 ```
 
 ---
@@ -528,6 +575,7 @@ AppMongoDB/
 - **`use` por sesión.** Cada pestaña puede practicar `use miBase` sin afectar a las demás ni a las páginas de esquema/consultas, que siguen fijas en `miTienda`.
 - **Productos con `_id` numérico.** Reproduce el ejemplo de duplicado del TP y hace las consultas más claras.
 - **Contenido en módulos JS.** Las 36 preguntas, el quiz y los ejemplos se cargan con `require()` y se cachean; no hay que parsear JSON a mano.
+- **Simulación, no control de procesos.** La página Servidor reproduce el arranque de `mongod` sin lanzar procesos: es segura para una demo y no depende de permisos del sistema. El estado que muestra es el real de `/api/estado`.
 - **Sin dependencias de frontend.** Todo el CSS y el JavaScript son propios; la app funciona offline salvo los enlaces externos de las fuentes.
 - **Confirmaciones explícitas.** Las operaciones destructivas muestran el impacto antes de ejecutarse, algo importante en una herramienta sin autenticación.
 

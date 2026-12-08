@@ -62,6 +62,14 @@ export const api = {
   duplicarId: () =>
     pedir('/demo/duplicar-id', { method: 'POST', body: '{}' }),
 
+  servidorGuia: () => pedir('/servidor/guia'),
+
+  servidorSimular: (linea) =>
+    pedir('/servidor/simular', {
+      method: 'POST',
+      body: JSON.stringify({ linea }),
+    }),
+
   esquema: () => pedir('/esquema'),
   meta: () => pedir('/consultas/meta'),
 

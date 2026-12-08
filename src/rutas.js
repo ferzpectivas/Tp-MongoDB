@@ -16,6 +16,7 @@ const { obtenerEsquema } = require('./esquema');
 const { obtenerMeta, ejecutarConsulta } = require('./consultas');
 const { recargarSemillas, leerArchivoSemillas } = require('./semillas');
 const { aMongosh } = require('./consola/formato');
+const simuladorServidor = require('./servidor-simulador');
 
 const router = express.Router();
 const cacheContenido = new Map();
@@ -83,6 +84,50 @@ router.get('/consola/ejemplos', (req, res) => {
 router.get('/consola/sesion', (req, res) => {
   const sesion = obtenerSesion(req.get('X-Sesion'));
   res.json({ ok: true, dbActual: sesion.dbActual });
+});
+
+// ------------------------------------------------------------
+// Servidor (simulador didáctico)
+// ------------------------------------------------------------
+
+router.get('/servidor/guia', (req, res) => {
+  res.json({ ok: true, ...simuladorServidor.obtenerGuia() });
+});
+
+router.post('/servidor/simular', async (req, res) => {
+  const { linea } = req.body || {};
+
+  if (typeof linea !== 'string' || !linea.trim()) {
+    return res.status(400).json({
+      ok: false,
+      error: { tipo: 'Validacion', mensaje: 'Escribí un comando antes de simular.' },
+    });
+  }
+
+  try {
+    const ast = simuladorServidor.parsearLinea(linea);
+    const necesitaEstado = ['mongod', 'status', 'connect', 'version'].includes(ast.tipo);
+    const estado = necesitaEstado ? await db.estado() : null;
+
+    res.json({ ok: true, ...simuladorServidor.construirRespuesta(ast, { estado }) });
+  } catch (error) {
+    if (error instanceof simuladorServidor.ErrorSimulador) {
+      return res.status(400).json({
+        ok: false,
+        error: {
+          tipo: 'ComandoNoSoportado',
+          mensaje: error.message,
+          sugerencia: error.sugerencia,
+        },
+      });
+    }
+
+    console.error('[servidor-simulador]', error);
+    res.status(500).json({
+      ok: false,
+      error: { tipo: 'ErrorInterno', mensaje: 'No se pudo simular el comando.' },
+    });
+  }
 });
 
 // ------------------------------------------------------------
